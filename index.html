@@ -769,16 +769,21 @@ function buildBurst(){
 }
 function buildSniper(pal){
   const g=new THREE.Group();
-  const gold=pal&&pal.gold, arch=pal&&pal.arch;
-  const C=arch?{body:0x0b1a14,dark:0x071210,bar:0x0e1c17,muz:0x0b1a14,muz2:0x2cffb0,scope:0x0b1a14,steel:0x1fe0a0,slot:0x0a2a1c}:gold?{body:0xffd21a,dark:0xe0aa00,bar:0xffd21a,muz:0xf0bd00,muz2:0xd9a200,scope:0xe6b800,steel:0xffe14a,slot:0xb88a00}
+  const gold=pal&&pal.gold, arch=pal&&pal.arch, vd=pal&&pal.void;
+  const C=vd?{body:0x8e9bd8,dark:0x4a5290,bar:0x1a1030,muz:0xb8c4ff,muz2:0xb48cff,scope:0xaab6f0,steel:0xdfe6ff,slot:0x2a2050}:arch?{body:0x0b1a14,dark:0x071210,bar:0x0e1c17,muz:0x0b1a14,muz2:0x2cffb0,scope:0x0b1a14,steel:0x1fe0a0,slot:0x0a2a1c}:gold?{body:0xffd21a,dark:0xe0aa00,bar:0xffd21a,muz:0xf0bd00,muz2:0xd9a200,scope:0xe6b800,steel:0xffe14a,slot:0xb88a00}
               :{body:GREEN,dark:DARK,bar:0x4a4c56,muz:0x3a3b44,muz2:0x25262e,scope:DARK,steel:STEEL,slot:0x2a2d22};
-  const o=gold?{metalness:.55,roughness:.28}:arch?{metalness:.45,roughness:.3,emissive:0x0b3a28,emissiveIntensity:.7}:undefined;
+  const o=vd?{metalness:.7,roughness:.22,emissive:0x1a1c55,emissiveIntensity:.45}:gold?{metalness:.55,roughness:.28}:arch?{metalness:.45,roughness:.3,emissive:0x0b3a28,emissiveIntensity:.7}:undefined;
   g.add(bx(.1,.14,.62,C.body,0,0,.05,o));
   g.add(bx(.012,.05,.22,C.slot,.056,0,.02,o)); g.add(bx(.012,.05,.22,C.slot,-.056,0,.02,o));
   g.add(bx(.105,.05,.32,C.dark,0,.095,-.02,o));
+  if(vd){
+    g.add(cyl(.013,1.9,0xb48cff,0,.03,-1.1,6,{emissive:0xb48cff,emissiveIntensity:1,metalness:.2}));
+    g.add(cyl(.03,.06,C.muz,0,.03,-2.02,6,o));
+  } else {
   g.add(cyl(.046,1.1,C.bar,0,.03,-.85,8,(gold||arch)?o:{metalness:.5}));
   g.add(cyl(.075,.3,C.muz,0,.03,-1.45,8,(gold||arch)?o:{metalness:.5}));
   g.add(cyl(.083,.04,C.muz2,0,.03,-1.6,8,(gold||arch)?o:undefined));
+  }
   g.add(bx(.1,.22,.28,C.body,0,-.05,.45,o)); g.add(bx(.09,.1,.14,C.dark,0,-.17,.54,o));
   g.add(rot(bx(.07,.17,.08,C.dark,0,-.15,.16,o),.3));
   g.add(cyl(.05,.46,C.scope,0,.19,-.02,14,o));
@@ -809,8 +814,33 @@ function buildSniper(pal){
     }
     g.add(wing);
   }
+  if(vd){
+    // black core orb with violet halo, a stack of wobbling rings along the barrel, and a floating star shard
+    const core=new THREE.Group(); core.position.set(0,.03,-.3);
+    core.add(new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0x05030a})));
+    core.add(new THREE.Mesh(new THREE.SphereGeometry(.088,12,10),new THREE.MeshBasicMaterial({color:0x9a7bff,side:THREE.BackSide})));
+    g.add(core);
+    const RM=mat(0xaab6f0,{metalness:.75,roughness:.22,emissive:0x2a2f70,emissiveIntensity:.5});
+    const rings=[];
+    for(let i=0;i<7;i++){
+      const spin=new THREE.Group(); spin.position.set(0,.03,-.3-i*.17);
+      const t=new THREE.Mesh(new THREE.TorusGeometry(.125-i*.0125,.02-i*.0013,5,10),RM); t.rotation.x=.38*(i%2?1:-1); t.rotation.y=.25;
+      spin.add(outlined(t,1.12)); spin.rotation.z=i*.7; g.add(spin); rings.push(spin);
+    }
+    const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.04,0),mat(0xdfe6ff,{metalness:.8,roughness:.15,emissive:0x6a7cff,emissiveIntensity:.6}));
+    shard.position.set(.15,.2,-.28); g.add(outlined(shard,1.15));
+    // reload vortex: white glow + swirling arcs around the core (visible only while reloading)
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(.17,14,10),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+    core.add(glow);
+    const swirl=[];
+    for(let i=0;i<4;i++){
+      const arc=new THREE.Mesh(new THREE.TorusGeometry(.2+i*.05,.008,4,18,Math.PI*(1.1+i*.15)),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));
+      arc.rotation.x=(i%2?.5:-.5); arc.rotation.y=.3*i; core.add(arc); swirl.push(arc);
+    }
+    g.userData.rings=rings; g.userData.core=core; g.userData.shard=shard; g.userData.RM=RM; g.userData.glow=glow; g.userData.swirl=swirl; g.userData.ringZ=rings.map(r=>r.position.z); g.userData.k=0;
+  }
   hands(g,-.2,.22);
-  return finish(g,-1.7,1.6,new THREE.Vector3(.09,.04,.1));
+  return finish(g,vd?-2.05:-1.7,1.6,new THREE.Vector3(.09,.04,.1));
 }
 function buildShotgun(){
   const g=new THREE.Group();
@@ -889,10 +919,12 @@ function icon(id,w=80){
 
 ICON_SHAPES.sniper_gold=[[24,24,40,9,'#ffd21a'],[64,26,32,4,'#ffd21a'],[34,15,24,8,'#e6b800'],[44,12,4,3,'#1a1a1a'],[2,22,24,13,'#ffd21a'],[34,33,7,12,'#e0aa00'],[70,32,14,14,'#ffd21a'],[73,44,3,6,'#e0aa00'],[79,44,3,5,'#e0aa00']];
 ICON_SHAPES.ar_ak=[[14,22,56,11,'#14151f'],[14,18,56,5,'#8fa3c8'],[70,25,26,5,'#2b2f3f'],[50,24,22,11,'#b5703a'],[36,33,8,18,'#14151f'],[24,33,8,13,'#b5703a'],[2,21,14,13,'#b5703a'],[88,17,3,8,'#14151f']];
+ICON_SHAPES.sniper_void=[[52,27,46,2,'#b48cff'],[24,24,30,9,'#8e9bd8'],[34,15,24,8,'#aab6f0'],[44,12,4,3,'#1a1030'],[2,22,24,13,'#8e9bd8'],[34,33,7,12,'#4a5290'],[43,22,9,12,'#05030a'],[56,18,4,18,'#dfe6ff'],[64,20,4,14,'#aab6f0'],[71,22,3,10,'#dfe6ff'],[77,23,3,8,'#aab6f0'],[83,24,3,6,'#dfe6ff'],[60,8,6,6,'#dfe6ff']];
 ICON_SHAPES.sniper_arch=[[24,24,40,9,'#0b1a14'],[64,26,32,4,'#0e1c17'],[34,15,24,8,'#0b1a14'],[44,12,4,3,'#33ffb0'],[2,22,24,13,'#0b1a14'],[34,33,7,12,'#071210'],[30,26,4,2,'#3dffb0'],[46,28,5,2,'#3dffb0'],[8,27,6,2,'#3dffb0'],[16,16,40,3,'#2cffb0'],[68,27,3,2,'#3dffb0'],[80,27,3,2,'#3dffb0']];
 const SKINS={
   gold_sniper:{name:'Golden Key Sniper',weapon:'sniper',price:1000,icon:'sniper_gold',pal:{gold:true}},
   wood_rifle:{name:'Classic Wood Rifle',weapon:'ar',price:900,icon:'ar_ak',pal:{ak:true}},
+  void_sniper:{name:'Void Ring Sniper',weapon:'sniper',price:2500,icon:'sniper_void',pal:{void:true}},
   arch_sniper:{name:'Arch Sniper',weapon:'sniper',reward:'legend',icon:'sniper_arch',pal:{arch:true}},
   burst_frost:{name:'Frost Burst',weapon:'burst',price:700,icon:'sk_burst_frost',base:'burst',imap:{'#4a5a32':'#6fb8ff','#c8d65a':'#eaf7ff'},pal:{map:{0x4a5a32:0x6fb8ff,0xc8d65a:0xeaf7ff}}},
   uzi_neon:{name:'Neon Uzi',weapon:'uzi',price:600,icon:'sk_uzi_neon',base:'uzi',imap:{'#2b2f3f':'#ff3fa0','#ffc83a':'#2fe6ff'},pal:{map:{0xff9a1f:0xff3fa0,0x2fd3c4:0x2fe6ff,0x23263a:0x2a1740},glow:[0x2fe6ff]}},
@@ -1835,13 +1867,50 @@ function updatePlayer(dt){
   if(w.melee){ const s=vm.swing; m.rotation.z+=-s*1.4; m.rotation.x+=-s*.7; m.position.x-=s*.28; m.position.z-=s*.22; }
   if(reloading>0){
     const p=1-reloading/w.reload, sm=x=>x*x*(3-2*x);
-    const r=p<.2?sm(p/.2):(p<.78?1:1-sm((p-.78)/.22));
-    m.rotation.x+=-.5*r; m.rotation.z+=.6*r; m.rotation.y+=.3*r;
-    m.position.y-=.14*r; m.position.x-=.05*r;
-    if(p>.2&&p<.78) m.position.y+=Math.sin((p-.2)*50)*.004;
+    const env=p<.16?sm(p/.16):(p<.86?1:1-sm((p-.86)/.14));
+    const bump=(a,b)=>(p>a&&p<b)?Math.sin((p-a)/(b-a)*Math.PI):0;
+    let rx=-.45,rz=.7,ry=.35,py=-.12,px=-.05,pz=0, ax=0,ay=0,az=0;
+    const id=w.id;
+    if(m.userData.rings){         // Void Ring sniper: barrel turns toward you, rings collapse into a glowing vortex
+      rx=-.1; rz=0; ry=Math.PI*.97; px=-w.hip[0]; py=-w.hip[1]+.03; pz=-.95*env; az+=Math.sin(p*18)*.05;
+    } else if(id==='sniper'){            // bolt action: roll, pull, feed rounds, push
+      rx=-.3; rz=1.0; ry=.2; const bo=bump(.14,.36), fe=bump(.42,.52)+bump(.52,.62)+bump(.62,.72), cl=bump(.74,.88);
+      pz+=.11*bump(.2,.4)-.1*cl; az+=.35*bo-.3*cl; px-=.04*bo; ay-=.03*fe; ax+=.08*fe;
+    } else if(id==='shotgun'||id==='shorty'){   // load shells one by one, then pump
+      rx=-.55; rz=.25; ry=.5; px=-.02;
+      for(let i=0;i<4;i++){ const b=bump(.14+i*.13,.25+i*.13); ax+=.1*b; ay+=.035*b; az+=.1*b; }
+      pz+=.15*bump(.74,.9); ax+=.1*bump(.74,.9);
+    } else if(id==='revolver'){   // swing cylinder out, dump, reload, flick shut
+      rx=-.3; rz=1.3; ry=.25; ax+=.4*bump(.2,.36); ay+=.03*bump(.2,.36);
+      ay+=.025*(bump(.46,.56)+bump(.56,.66)+bump(.66,.76)); az-=.55*bump(.8,.92);
+    } else if(id==='handgun'){    // tilt, mag swap, slide rack
+      rx=-.4; rz=.9; ry=.2; py=-.1;
+      ay-=.09*bump(.2,.4); az+=.15*bump(.2,.4); ay+=.07*bump(.48,.66); pz+=.06*bump(.74,.88); ax+=.14*bump(.74,.88);
+    } else {                      // rifles / SMGs: mag out, fresh mag in, charging-handle tug
+      ay-=.11*bump(.2,.4); az+=.18*bump(.2,.4); ax+=.07*bump(.2,.4);
+      ay+=.09*bump(.5,.66); ax-=.06*bump(.5,.66); px+=.02*bump(.5,.66);
+      pz+=.09*bump(.72,.88); ax+=.1*bump(.72,.88); az-=.12*bump(.72,.88);
+    }
+    m.rotation.x+=rx*env+ax; m.rotation.z+=rz*env+az; m.rotation.y+=ry*env;
+    m.position.y+=py*env+ay; m.position.x+=px*env; m.position.z+=pz;
+    if(p>.2&&p<.78) m.position.y+=Math.sin((p-.2)*50)*.003;
     if(w.rlStage<1&&p>.24){ w.rlStage=1; magDrop(); sfx.magout(); }
     if(w.rlStage<2&&p>.62){ w.rlStage=2; sfx.magin(); vm.kv-=1.4; }
   }
+  // animated skins (Void Ring sniper): spinning rings, pulsing core, floating shard
+  { const ud=m.userData;
+    if(ud.rings){
+      const tgt=reloading>0?16:(w.cool>0.05?8:1.3); ud.spd=(ud.spd||1)+(tgt-(ud.spd||1))*Math.min(1,dt*6);
+      ud.rings.forEach((r,i)=>{ r.rotation.z+=dt*ud.spd*(i%2?1:-1)*(.8+i*.12); });
+      const tt=performance.now()*.004, pl=1+Math.sin(tt)*.06+(reloading>0?.22:0)+(w.cool>.05?.15:0);
+      ud.core.scale.setScalar(pl);
+      ud.k+=((reloading>0?1:0)-ud.k)*Math.min(1,dt*8); const k=ud.k, tt2=performance.now()*.001;
+      ud.rings.forEach((r,i)=>{ r.position.z=ud.ringZ[i]+(-.3-i*.025-ud.ringZ[i])*k; r.scale.setScalar(1+.55*k); });
+      ud.RM.emissive.setRGB(.16+.84*k,.18+.82*k,.44+.56*k); ud.RM.emissiveIntensity=.5+1.2*k;
+      ud.glow.material.opacity=k*(.45+.2*Math.sin(tt2*30)); ud.glow.scale.setScalar(1+.25*k+.1*Math.sin(tt2*22));
+      ud.swirl.forEach((a,i)=>{ a.material.opacity=k*.8; a.rotation.z+=dt*(10+i*4)*(i%2?-1:1); a.scale.setScalar(.7+.5*k); });
+      ud.shard.rotation.y+=dt*(2+ud.spd*.3); ud.shard.rotation.x+=dt*1.3; ud.shard.position.y=.2+Math.sin(tt*.8)*.015;
+    } }
 
   // charm pendulum
   { const ch=m.userData.charm;
