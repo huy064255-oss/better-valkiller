@@ -1,0 +1,76 @@
+{
+  "name": "vallkiller-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vallkiller desktop game for Windows and Linux",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "npm run build:icons && electron .",
+    "build:icons": "node scripts/create-desktop-icons.cjs",
+    "dist:win": "npm run build:icons && electron-builder --win nsis",
+    "dist:linux": "npm run build:icons && electron-builder --linux AppImage deb"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0",
+    "png-to-ico": "3.0.2",
+    "sharp": "0.35.6"
+  },
+  "overrides": {
+    "minimatch@^9.0.0": "11.0.31",
+    "minimatch@^10.0.0": "11.0.31",
+    "semver@^7.0.0": "7.8.6",
+    "tar": "8.2.3"
+  },
+  "build": {
+    "appId": "com.huy064255.valkiller",
+    "productName": "Vallkiller",
+    "asar": true,
+    "directories": {
+      "output": "dist/desktop",
+      "buildResources": ".build/desktop-icons"
+    },
+    "files": [
+      "electron/**/*",
+      "index.html",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": ".build/desktop-icons/icon.png",
+        "to": "icon.png"
+      }
+    ],
+    "win": {
+      "icon": ".build/desktop-icons/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "${productName}-${version}-Setup-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "linux": {
+      "icon": ".build/desktop-icons/icon.png",
+      "category": "Game",
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": ["x64"]
+        },
+        {
+          "target": "deb",
+          "arch": ["x64"]
+        }
+      ],
+      "artifactName": "${productName}-${version}-${arch}.${ext}"
+    }
+  }
+}

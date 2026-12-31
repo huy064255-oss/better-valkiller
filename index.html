@@ -2874,8 +2874,14 @@ function goFullscreen(){
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
+  if(e.key==='Escape'||e.code==='Escape'){
+    e.preventDefault();
+    if(adminOpen){ closeAdmin(); return; }
+    if(state!=='lobby'&&state!=='matchEnd') pauseGame();
+    return;
+  }
   if(e.code==='F2'){ e.preventDefault(); adminOpen?closeAdmin():openAdmin(); return; }
-  if(adminOpen){ if(e.code==='Escape') closeAdmin(); return; }
+  if(adminOpen) return;
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
   keys[e.code]=true;
   if(e.repeat) return;

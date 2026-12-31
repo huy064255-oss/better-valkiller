@@ -25,6 +25,22 @@ The app uses the system WebKit engine and includes `index.html` inside the
 application bundle, along with a custom crosshair icon. An internet connection
 is still required to load Three.js.
 
+## Windows and Linux apps
+
+Windows and Linux packages use Electron to run the same game in a desktop
+window. Install Node.js 24 or newer, then build on the target operating system:
+
+```sh
+npm ci
+npm run dist:win    # Windows NSIS installer
+npm run dist:linux  # Linux AppImage and .deb
+```
+
+Build artifacts are written to `dist/desktop`. GitHub Actions builds both
+platforms on native runners and publishes downloadable workflow artifacts.
+Both packages include the custom game icon. An internet connection is still
+required to load Three.js.
+
 ## How to play
 
 Choose a match size from 1v1 to 5v5, select Ranked or Casual, and press **Queue**. Matches are simulated locally against bots; there is no online multiplayer service.

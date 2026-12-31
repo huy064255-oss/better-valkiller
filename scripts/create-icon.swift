@@ -28,6 +28,8 @@ func makeIcon() throws {
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = context
     context.imageInterpolation = .high
+    context.cgContext.translateBy(x: CGFloat(size) * 0.08, y: CGFloat(size) * 0.08)
+    context.cgContext.scaleBy(x: 0.84, y: 0.84)
 
     let bounds = NSRect(x: 0, y: 0, width: size, height: size)
     let background = NSBezierPath(roundedRect: bounds, xRadius: 225, yRadius: 225)
