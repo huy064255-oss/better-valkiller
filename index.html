@@ -94,6 +94,14 @@
   .sl input{flex:1;accent-color:#ffc83a}
   .anote{margin-top:10px;font-size:11px;opacity:.6;text-align:center}
   #adminBtn{position:absolute;left:14px;top:122px;font-size:13px;padding:6px 14px;margin:0;box-shadow:0 3px 0 #343b9c}
+  #devWeaponBtn{position:absolute;left:14px;top:194px;font-size:12px;padding:6px 12px;margin:0;box-shadow:0 3px 0 #343b9c}
+  #devWeaponModal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(5,6,20,.72)}
+  #devWeaponModal .dev-card{width:min(480px,94vw);max-height:90vh;overflow:auto;padding:18px}
+  #devWeaponModal .ahead{color:#8fe3ff}
+  #devWeaponModal label{display:block;font-size:12px;font-weight:900;letter-spacing:1px;margin-top:10px}
+  #devWeaponModal input{box-sizing:border-box;width:100%;margin:4px 0 8px}
+  #devWeaponStatus{min-height:22px;margin:8px 0;font-size:13px;font-weight:800;color:#ffd23f}
+  #devWeaponModal .dev-note{font-size:11px;opacity:.7;line-height:1.45}
   #adminTag{bottom:62px;left:50%;transform:translateX(-50%);background:rgba(160,30,30,.8);padding:3px 14px;border-radius:10px;font-weight:900;font-size:12px;letter-spacing:2px;display:none}
 
   #reward{position:fixed;top:14px;left:50%;transform:translate(-50%,-160%);transition:transform .5s cubic-bezier(.2,1.2,.4,1);z-index:60;display:flex;align-items:center;gap:18px;background:linear-gradient(#0b0b0e,#18181d);border:2px solid #2a2a30;border-radius:16px;padding:10px 18px;box-shadow:0 10px 30px rgba(0,0,0,.6);pointer-events:none}
@@ -137,7 +145,7 @@
     #lTitle{font-size:26px;top:8px}
     #pcard{transform:scale(.7);transform-origin:top left}
     #lcoins{transform:scale(.75);transform-origin:top right}
-    #adminBtn{top:78px}#touchBtn{top:112px}
+    #adminBtn{top:78px}#touchBtn{top:112px}#devWeaponBtn{top:146px}
     #tiles{grid-template-rows:62px 62px}
     .tile b{font-size:22px}#feat b{font-size:24px}
     #panel{bottom:6px;padding:8px 10px;max-height:72vh}
@@ -258,6 +266,19 @@
 
 <div id="adminTag" class="hud gh">ADMIN</div>
 <div id="admin"><div class="acard glass"><div class="ahead"><b>⚙ ADMIN PANEL</b><span id="aclose">✕</span></div><div id="abody"></div><div class="anote">Admin tools disable match rewards. Client-side progress can still be changed with DevTools or local saves.</div></div></div>
+<div id="devWeaponModal" role="dialog" aria-modal="true" aria-labelledby="devWeaponTitle">
+  <div class="dev-card glass">
+    <div class="ahead"><b id="devWeaponTitle">🔐 DEVELOPER ARMORY</b><span id="devWeaponClose">✕</span></div>
+    <p class="dev-note">Start <code>npm run dev-key-server</code> in a terminal, then enter the key shown there. The key is sent only to the server and is never saved by the game.</p>
+    <label for="devWeaponServer">KEY SERVER URL</label>
+    <input id="devWeaponServer" type="url" value="http://127.0.0.1:8787" autocomplete="url">
+    <label for="devWeaponKey">DEVELOPER KEY</label>
+    <input id="devWeaponKey" type="password" autocomplete="off" spellcheck="false">
+    <div id="devWeaponStatus" role="status" aria-live="polite"></div>
+    <button id="devWeaponUnlock" class="abtn">UNLOCK DEV SHOTGUN</button>
+    <button id="devWeaponCancel" class="abtn alt">CANCEL</button>
+  </div>
+</div>
 
 <div id="touch">
   <div id="joy"><div id="knob"></div></div>
@@ -281,6 +302,7 @@
     <div><div class="nm" id="pTier">BRONZE</div><div class="rpbar"><i id="rpFill"></i></div><div id="rpTxt">0 / 100 RP</div><div id="lvTxt" style="font-size:12px;font-weight:800;color:#8fe3ff;margin-top:2px"></div></div>
   </div>
   <button id="adminBtn" class="alt">⚙ ADMIN</button>
+  <button id="devWeaponBtn" class="alt">🔒 DEV WEAPON</button>
   <button id="touchBtn" class="alt">📱 Touch controls</button>
   <div id="lcoins" class="glass"><div class="ball"></div><span id="lcoinN">0</span></div>
   <div id="ladder" class="glass"><h4>RANK LADDER</h4><div id="ladderRows"></div></div>
@@ -324,7 +346,7 @@
     <p id="ovSub"></p>
     <div id="ovRank"></div>
     <div><button id="playBtn">RESUME</button><button id="lobbyBtn" class="alt">LOBBY</button></div>
-    <p class="note" id="ovNote">WASD move · Mouse look · LMB shoot · RMB aim · Space double-jump · Shift sprint · R reload · 1-4 weapons · F quick melee · Q quick utility · Esc/P pause</p>
+    <p class="note" id="ovNote">WASD move · Mouse look · LMB shoot · RMB aim · Space double-jump · Shift sprint · R reload · 1-5 weapons · F quick melee · Q quick utility · Esc/P pause</p>
   </div>
 </div>
 <div id="zombieShop" class="zombie-layer">
@@ -832,8 +854,8 @@ function addWeaponSurfaceShader(material){
   material.needsUpdate=true;
 }
 function addReloadMagazine(model,id){
-  if(id==='shotgun'||id==='shorty'){
-    const shells=[], count=id==='shotgun'?4:2;
+  if(id==='shotgun'||id==='dev_shotgun'||id==='shorty'){
+    const shells=[], count=id==='shorty'?2:4;
     for(let i=0;i<count;i++){
       const shell=new THREE.Group();
       shell.position.set(.07,-.015+i*.042,.08);
@@ -1521,6 +1543,11 @@ const SKIN_THEMES=[
     });
   });
 })();
+DEFS.dev_shotgun=Object.assign({},DEFS.shotgun,{
+  name:'Developer Shotgun',tip:'server-unlocked tight-pattern shotgun',build:buildShotgun,
+  dmg:18,head:1.6,rate:.55,mag:4,reload:2,spread:0,ads:0,auto:false,pellets:8,
+  kick:.1,shake:1,snd:'shotgun',fixedDirection:true,speedMultiplier:2,
+});
 Object.values(SKINS).forEach(k=>{ if(k.imap) ICON_SHAPES[k.icon]=ICON_SHAPES[k.base].map(sh=>{ const n=sh.slice(); n[4]=k.imap[sh[4]]||sh[4]; return n; }); });
 const SKIN_BY_ICON=new Map(Object.entries(SKINS).map(([id,skin])=>[skin.icon,Object.assign({},skin,{id})]));
 function applyPal(model,pal){
@@ -1569,18 +1596,23 @@ function attachCharm(model){
   const c=k.build(); c.scale.setScalar(.11); c.position.y=-.06-.1*1.0; pivot.add(c);
   model.add(pivot); model.userData.charm={pivot,a:0,v:0,b:0,bv:0};
 }
+const DEV_WEAPON_SERVER_SETTING='vallkiller_dev_weapon_server';
+let devWeaponUnlocked=false;
 let WEAPONS=[];
 function applyLoadout(){
   fixLoadout();
   WEAPONS.forEach(w=>camera.remove(w.model));
   weaponSwap=null;
-  WEAPONS=profile.loadout.map(id=>{
+  const loadout=profile.loadout.slice();
+  if(devWeaponUnlocked) loadout.push('dev_shotgun');
+  WEAPONS=loadout.map(id=>{
     const d=DEFS[id]; const w=Object.assign({id,aimPos:[0,-.16,-.38]},d);
     w.ammo=w.mag||0; w.cool=0; w.flashT=0; w.burstLeft=0; w.rlStage=0; w.satch=null; w.sh=0; w.throwT=0; w.throwHide=0;
     { const pal=equippedSkin(id)?equippedSkin(id).pal:null; w.model=d.build(pal); addReloadMagazine(w.model,id); applyPal(w.model,pal); if(pal&&pal.void) w.hip=[.13,-.17,-.42]; if(pal&&pal.ak) w.aimPos=[0,-.16,-.38]; } attachCharm(w.model); w.model.visible=false; camera.add(w.model); return w;
   });
   cur=0;
   $('slots').innerHTML=WEAPONS.map((w,i)=>`<div id="s${i}"><b>${i+1}</b>${icon(skinIcon(w.id),58)}</div>`).join('');
+  $('tSlots').innerHTML=WEAPONS.map((w,i)=>`<div class="tbtn" data-w="${i}">${i+1}</div>`).join('');
 }
 const gunLight=new THREE.PointLight(0xffffff,.8,4); gunLight.position.set(0,.4,.2); camera.add(gunLight);
 const flashLight=new THREE.PointLight(0xffb84a,0,7); flashLight.position.set(.2,-.05,-1.2); camera.add(flashLight);
@@ -1923,7 +1955,7 @@ function tryFire(fromBurst){
   const right=new THREE.Vector3().crossVectors(fwd,camera.up).normalize();
   const up=new THREE.Vector3().crossVectors(right,fwd).normalize();
   const moving=clamp(Math.hypot(player.vel.x,player.vel.z)/6,0,1)*.012 + (player.onGround?0:.02);
-  const sp=(ads>.6?w.ads:w.spread)+moving;
+  const sp=w.fixedDirection?0:(ads>.6?w.ads:w.spread)+moving;
   if(w.proj) fireProj(w,fwd,right,up,sp);
   else for(let i=0;i<w.pellets;i++){
     const d=fwd.clone().addScaledVector(right,rand(-1,1)*sp).addScaledVector(up,rand(-1,1)*sp).normalize();
@@ -2803,6 +2835,94 @@ $('abody').addEventListener('input',e=>{
   if(e.target.id==='ajmp'){ admin.jump=+e.target.value; $('ajmpV').textContent=admin.jump.toFixed(1)+'x'; if(admin.jump>1) markCheat(); }
 });
 
+const DEV_WEAPON_DEFAULT_SERVER='http://127.0.0.1:8787';
+function configuredDevWeaponServer(){
+  try { return localStorage.getItem(DEV_WEAPON_SERVER_SETTING)||DEV_WEAPON_DEFAULT_SERVER; }
+  catch(error){ console.warn('Could not read the saved developer server URL.',error); return DEV_WEAPON_DEFAULT_SERVER; }
+}
+function saveDevWeaponServer(server){
+  try { localStorage.setItem(DEV_WEAPON_SERVER_SETTING,server); }
+  catch(error){ console.warn('Could not save the developer server URL.',error); }
+}
+function closeDevWeaponDialog(){
+  $('devWeaponModal').style.display='none';
+  $('devWeaponKey').value='';
+}
+function openDevWeaponDialog(){
+  $('devWeaponServer').value=configuredDevWeaponServer();
+  $('devWeaponKey').value='';
+  $('devWeaponStatus').textContent=devWeaponUnlocked?'Developer Shotgun unlocked for this game session.':'';
+  $('devWeaponStatus').style.color='#ffd23f';
+  $('devWeaponModal').style.display='flex';
+  $('devWeaponKey').focus();
+}
+function devWeaponServerOrigin(value){
+  const server=new URL(value.trim());
+  if(!['http:','https:'].includes(server.protocol)||server.username||server.password||
+     server.pathname!=='/'||server.search||server.hash){
+    throw new Error('Enter an HTTP(S) server origin without a path.');
+  }
+  const localHosts=['localhost','127.0.0.1','[::1]'];
+  if(server.protocol==='http:'&&!localHosts.includes(server.hostname)){
+    throw new Error('Use HTTPS for a non-local key server.');
+  }
+  return server.origin;
+}
+async function unlockDevWeapon(){
+  const status=$('devWeaponStatus'), button=$('devWeaponUnlock');
+  if(devWeaponUnlocked){ status.textContent='Developer Shotgun is already unlocked for this game session.'; return; }
+  const key=$('devWeaponKey').value.trim();
+  if(!key){ status.textContent='Enter the key printed by the server.'; return; }
+
+  let server;
+  try { server=devWeaponServerOrigin($('devWeaponServer').value); }
+  catch(error){ status.textContent=error.message; return; }
+
+  button.disabled=true;
+  status.textContent='Checking key…';
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),5000);
+  try {
+    const response=await fetch(`${server}/api/dev-weapon/unlock`,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({key}),
+      signal:controller.signal,
+    });
+    const result=await response.json();
+    if(response.status===401){ status.textContent='That developer key is incorrect.'; return; }
+    if(response.status===429){ status.textContent='Too many attempts. Wait a minute and try again.'; return; }
+    if(!response.ok){ status.textContent=result.error||`Key server returned HTTP ${response.status}.`; return; }
+    if(result.unlocked!==true){ status.textContent='The key server did not authorize this weapon.'; return; }
+
+    devWeaponUnlocked=true;
+    saveDevWeaponServer(server);
+    applyLoadout();
+    $('devWeaponBtn').textContent='🔓 DEV SHOTGUN READY';
+    $('devWeaponKey').value='';
+    status.textContent='Unlocked for this game session. Press 5 in a match to equip it; movement is 2× faster while equipped.';
+    status.style.color='#6dff8a';
+    sfx.found();
+  } catch(error) {
+    status.textContent=error.name==='AbortError'
+      ?'The key server timed out.'
+      :`Could not contact the key server: ${error.message}`;
+  } finally {
+    clearTimeout(timeout);
+    button.disabled=false;
+  }
+}
+$('devWeaponBtn').addEventListener('click',openDevWeaponDialog);
+$('devWeaponClose').addEventListener('click',closeDevWeaponDialog);
+$('devWeaponCancel').addEventListener('click',closeDevWeaponDialog);
+$('devWeaponModal').addEventListener('click',e=>{
+  if(e.target===$('devWeaponModal')) closeDevWeaponDialog();
+});
+$('devWeaponUnlock').addEventListener('click',unlockDevWeapon);
+$('devWeaponKey').addEventListener('keydown',e=>{
+  if(e.key==='Enter') unlockDevWeapon();
+});
+
 /* ================= TOUCH CONTROLS (phones / tablets) ================= */
 const isTouchDevice=()=>profile.touch===true||(profile.touch==null&&matchMedia('(pointer:coarse)').matches);
 function applyTouchClass(){ document.body.classList.toggle('touch',isTouchDevice()); $('touchBtn').textContent='📱 Touch controls: '+(isTouchDevice()?'ON':'OFF'); }
@@ -2876,6 +2996,7 @@ function goFullscreen(){
 addEventListener('keydown',e=>{
   if(e.key==='Escape'||e.code==='Escape'){
     e.preventDefault();
+    if($('devWeaponModal').style.display==='flex'){ closeDevWeaponDialog(); return; }
     if(adminOpen){ closeAdmin(); return; }
     if(state!=='lobby'&&state!=='matchEnd') pauseGame();
     return;
@@ -2897,6 +3018,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Digit2') switchWeapon(1);
   if(e.code==='Digit3') switchWeapon(2);
   if(e.code==='Digit4') switchWeapon(3);
+  if(e.code==='Digit5') switchWeapon(4);
   if(e.code==='KeyF') quickMelee();
   if(e.code==='KeyQ') quickUtil();
   if(e.code==='KeyP') pauseGame();
@@ -2936,7 +3058,7 @@ function updatePlayer(dt){
   if(state!=='playing'&&state!=='roundEnd'){ f=0;s=0; }
   f=clamp(f-T.jy,-1,1); s=clamp(s+T.jx,-1,1);
   const l=Math.max(1,Math.hypot(f,s)); f/=l; s/=l;
-  let speed=(keys.ShiftLeft||keys.ShiftRight||T.sprint)?9:6.2; if(ads>.5) speed*=.6; if(shieldUp) speed*=.6; speed*=admin.speed*(zombieMode?1+zombieSpeedLevel*.08:1);
+  let speed=(keys.ShiftLeft||keys.ShiftRight||T.sprint)?9:6.2; if(ads>.5) speed*=.6; if(shieldUp) speed*=.6; speed*=admin.speed*(zombieMode?1+zombieSpeedLevel*.08:1)*(WEAPONS[cur].speedMultiplier||1);
   const sinY=Math.sin(player.yaw), cosY=Math.cos(player.yaw);
   const tx=(-sinY*f+cosY*s)*speed, tz=(-cosY*f-sinY*s)*speed;
   const k=Math.min(1,dt*(player.onGround?12:3));
@@ -3073,7 +3195,7 @@ function updatePlayer(dt){
     m.rotation.x+=rx*env+ax; m.rotation.z+=rz*env+az; m.rotation.y+=ry*env;
     m.position.y+=py*env+ay; m.position.x+=px*env; m.position.z+=pz;
     if(p>.2&&p<.78) m.position.y+=Math.sin((p-.2)*50)*.003;
-    if(w.rlStage<1&&p>.24){ w.rlStage=1; if(w.id==='shotgun'||w.id==='shorty') sfx.magin(); else { magDrop(); sfx.magout(); } }
+    if(w.rlStage<1&&p>.24){ w.rlStage=1; if(w.id==='shotgun'||w.id==='dev_shotgun'||w.id==='shorty') sfx.magin(); else { magDrop(); sfx.magout(); } }
     if(w.rlStage<2&&p>.62){ w.rlStage=2; sfx.magin(); vm.kv-=1.4; }
   } else {
     const parts=m.userData.reloadParts;

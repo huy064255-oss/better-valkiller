@@ -7,6 +7,8 @@
   "scripts": {
     "start": "npm run build:icons && electron .",
     "build:icons": "node scripts/create-desktop-icons.cjs",
+    "dev-key-server": "node scripts/dev-weapon-server.cjs",
+    "test": "node --test",
     "dist:win": "npm run build:icons && electron-builder --win nsis",
     "dist:linux": "npm run build:icons && electron-builder --linux AppImage deb"
   },
