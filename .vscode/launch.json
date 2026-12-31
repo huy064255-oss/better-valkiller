@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:valkiller}",
+            "name": "Debug VallkillerMac",
+            "target": "VallkillerMac",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug VallkillerMac"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:valkiller}",
+            "name": "Release VallkillerMac",
+            "target": "VallkillerMac",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release VallkillerMac"
+        }
+    ]
+}

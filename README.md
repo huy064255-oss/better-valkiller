@@ -12,6 +12,19 @@ python3 -m http.server 8000
 
 Then visit <http://localhost:8000>. The game loads Three.js r128 from cdnjs, so an internet connection is needed.
 
+## macOS app
+
+Build and package the browser game as a macOS application:
+
+```sh
+make macos
+open dist/Vallkiller.app
+```
+
+The app uses the system WebKit engine and includes `index.html` inside the
+application bundle, along with a custom crosshair icon. An internet connection
+is still required to load Three.js.
+
 ## How to play
 
 Choose a match size from 1v1 to 5v5, select Ranked or Casual, and press **Queue**. Matches are simulated locally against bots; there is no online multiplayer service.
