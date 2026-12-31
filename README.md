@@ -35,10 +35,6 @@ Choose a match size from 1v1 to 5v5, select Ranked or Casual, and press **Queue*
 
 Enable **Touch controls** in the lobby. Use the left joystick to move, the right side of the screen to look, and the on-screen buttons to shoot, aim, jump, sprint, reload, melee, and use utility.
 
-## Zombie Apocalypse easter egg
-
-In the lobby, click the 1v1 screen displaying **0/2** five times to enter the endless Zombie Apocalypse mode. It starts with $20 in run-only cash. Earn more by eliminating zombies and clearing waves, then spend it on weapon damage, health, movement speed, or healing in the shop. The next wave starts automatically after the shop countdown; **Start Now** skips the wait. The run ends when you die or leave the mode.
-
 ## Project notes
 
 - The game and its code are contained in `index.html`; there is no build step or package installation.
