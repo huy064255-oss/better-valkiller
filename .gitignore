@@ -2,4 +2,5 @@
 dist/
 node_modules/
 loop.py
+loop.js
 .DS_Store
